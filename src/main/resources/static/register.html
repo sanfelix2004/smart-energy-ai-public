@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartEnergyAI · Registrazione</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #0B1120;
+            --bg-card: #1E293B;
+            --primary: #38BDF8;
+            --primary-glow: rgba(56, 189, 248, 0.4);
+            --success: #10B981;
+            --success-glow: rgba(16, 185, 129, 0.4);
+            --text-main: #F1F5F9;
+            --text-muted: #94A3B8;
+            --border: rgba(148, 163, 184, 0.15);
+            --radius-lg: 20px;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            color: var(--text-main);
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            width: 90%; max-width: 380px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        h2 { font-size: 28px; margin-top: 0; margin-bottom: 30px; color: var(--success); }
+
+        input {
+            width: 100%; padding: 12px; margin-bottom: 18px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+        input:focus { border-color: var(--success); box-shadow: 0 0 0 2px var(--success-glow); }
+
+        button {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, var(--success), #16a34a);
+            border: none; color: #000;
+            border-radius: 10px; font-weight: 700; font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--success-glow);
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-1px); }
+        button:disabled { background: #5E94B3; cursor: not-allowed; box-shadow: none; color: #ccc; }
+
+        .link { margin-top: 25px; font-size: 14px; color: var(--text-muted); }
+        .link a { color: var(--primary-light); text-decoration: none; font-weight: 600; }
+        .link a:hover { text-decoration: underline; }
+
+        .message { margin-top: 15px; color: #fef3c7; font-size: 14px; min-height: 18px; }
+        .spinner {
+            display: none; margin: 5px auto;
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--success);
+            border-radius: 50%; width: 22px; height: 22px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<script>
+    if (localStorage.getItem("token")) {
+        window.location.href = "/dashboard.html";
+    }
+</script>
+
+<div class="container">
+    <h2>Registrazione</h2>
+
+    <form id="registerForm">
+        <input type="text" id="name" placeholder="Nome" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+
+        <button id="registerButton" type="submit">Registrati</button>
+        <div class="spinner" id="spinner"></div>
+
+        <div class="link">
+            Hai già un account?
+            <a href="/login.html">Accedi qui</a>
+        </div>
+
+        <div id="message" class="message"></div>
+    </form>
+</div>
+
+<script>
+    document.getElementById("registerForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const button = document.getElementById("registerButton");
+        const spinner = document.getElementById("spinner");
+        const messageBox = document.getElementById("message");
+
+        button.disabled = true;
+        spinner.style.display = "block";
+        messageBox.innerText = "";
+
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        try {
+            const response = await fetch("/api/sustainability/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, email, password })
+            });
+
+            if (!response.ok) {
+                const errorBody = await response.json();
+                messageBox.innerText = errorBody.message || "Errore sconosciuto";
+                button.disabled = false;
+                spinner.style.display = "none";
+                return;
+            }
+
+            // Successo: salva il token e reindirizza
+            const result = await response.json();
+            localStorage.setItem("token", result.token);
+            window.location.href = "/dashboard.html";
+
+        } catch (err) {
+            messageBox.innerText = "Errore di rete. Riprova.";
+            button.disabled = false;
+            spinner.style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>

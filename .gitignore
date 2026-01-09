@@ -1,0 +1,13 @@
+# Build
+target/
+*.class
+*.jar
+
+# Secrets
+.env
+application.properties
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
